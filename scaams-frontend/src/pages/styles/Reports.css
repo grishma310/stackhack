@@ -1,0 +1,9 @@
+.sc-btn-primary {
+  background: #1e63d1;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+}

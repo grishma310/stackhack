@@ -1,0 +1,58 @@
+.mm-wrapper {
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid #eef6ff;
+  box-shadow: 0 6px 18px rgba(16,45,90,0.04);
+}
+
+.mm-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.mm-header select {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #e6eefb;
+}
+
+.mm-save {
+  margin-left: auto;
+  background: #1e63d1;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+}
+
+.mm-table-wrap {
+  overflow: auto;
+  max-height: 420px;
+}
+
+.mm-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.mm-table th,
+.mm-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #f1f6fb;
+  text-align: left;
+}
+
+.mm-input {
+  width: 80px;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid #e6eefb;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
+}

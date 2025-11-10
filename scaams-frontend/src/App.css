@@ -1,0 +1,70 @@
+/* 🌐 Global UI Enhancements */
+
+.sc-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.sc-main {
+  display: flex;
+  flex: 1;
+}
+
+.sc-content {
+  flex: 1;
+  padding: 20px;
+  background: #f9fbff;
+  border-left: 1px solid #eef3fb;
+}
+
+.sc-content h2 {
+  font-size: 22px;
+  color: var(--secondary);
+  margin-bottom: 16px;
+}
+
+.sc-two-column {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 20px;
+}
+
+.sc-class-control {
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sc-input {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.sc-btn {
+  background: var(--primary);
+  color: white;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sc-btn:hover {
+  background: #1954b3;
+}
+
+.sc-btn-primary {
+  background: var(--primary);
+  color: white;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+}
+.sc-btn-primary:hover {
+  background: #1954b3;
+}

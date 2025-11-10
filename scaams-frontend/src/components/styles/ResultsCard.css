@@ -1,0 +1,22 @@
+.rc-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #eef6ff;
+  background: linear-gradient(180deg,#fff,#fbfdff);
+  box-shadow: 0 6px 16px rgba(16,45,90,0.03);
+  margin-bottom: 10px;
+}
+
+.rc-sem {
+  font-weight: 700;
+  color: #15315a;
+}
+
+.rc-sgpa {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #1e63d1;
+}

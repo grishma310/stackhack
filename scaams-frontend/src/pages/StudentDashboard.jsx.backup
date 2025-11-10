@@ -1,0 +1,415 @@
+import React, { useState } from "react";
+import { useAuth } from "../context/AuthContext";
+import { useData } from "../context/DataContext";
+import Navbar from "../components/Navbar";
+import Sidebar from "../components/Sidebar";
+import "./styles/Dashboard.css";
+
+export default function StudentDashboard() {
+  const { user } = useAuth();
+  const { getStudent, getMarksByRegNo, getAttendanceByRegNo, getSubjectsByBranch } = useData();
+  const [selectedMid, setSelectedMid] = useState("mid1");
+
+  const regNo = user?.regno || user?.regNo || (user?.email || "").split("@")[0];
+  const student = getStudent(regNo);
+  const marks = getMarksByRegNo(regNo);
+  const attendance = getAttendanceByRegNo(regNo);
+  const subjects = getSubjectsByBranch(student?.branch || "CSE");
+
+  // Calculate totals
+  const calculateMidTotal = (midData) => {
+    if (!midData) return 0;
+    const t5Total = (midData.t5 || []).reduce((sum, val) => sum + val, 0);
+    return (midData.t1 || 0) + (midData.t2 || 0) + (midData.t3 || 0) + (midData.t4 || 0) + t5Total;
+  };
+
+  const calculateSGPA = () => {
+    const subjectsWithMarks = subjects.filter(sub => marks[sub.code]);
+    if (subjectsWithMarks.length === 0) return "N/A";
+    
+    let totalGradePoints = 0;
+    let totalCredits = 0;
+    
+    subjectsWithMarks.forEach(sub => {
+      const subMarks = marks[sub.code];
+      const semMarks = subMarks.semMarks || 0;
+      const percentage = (semMarks / 250) * 100; // Total marks = 250 (120+120+10 for best of mid + external)
+      
+      // Calculate grade point (10 point scale)
+      let gradePoint = 0;
+      if (percentage >= 90) gradePoint = 10;
+      else if (percentage >= 80) gradePoint = 9;
+      else if (percentage >= 70) gradePoint = 8;
+      else if (percentage >= 60) gradePoint = 7;
+      else if (percentage >= 50) gradePoint = 6;
+      else if (percentage >= 40) gradePoint = 5;
+      else gradePoint = 0;
+      
+      totalGradePoints += gradePoint * sub.credits;
+      totalCredits += sub.credits;
+    });
+    
+    return totalCredits > 0 ? (totalGradePoints / totalCredits).toFixed(2) : "N/A";
+  };
+
+  const calculateAvgAttendance = () => {
+    const attValues = Object.values(attendance);
+    if (attValues.length === 0) return 0;
+    return (attValues.reduce((sum, val) => sum + val, 0) / attValues.length).toFixed(1);
+  };
+
+  return (
+    <div className="sc-shell">
+      <Navbar />
+      <div className="sc-main">
+        <Sidebar />
+        <main className="sc-content">
+          {/* Student Info Card */}
+          <div style={{
+            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            padding: '24px',
+            borderRadius: '12px',
+            color: 'white',
+            marginBottom: '24px',
+            boxShadow: '0 4px 15px rgba(102, 126, 234, 0.3)'
+          }}>
+            <h1 style={{ margin: 0, fontSize: '28px', marginBottom: '8px' }}>Welcome, {student?.name || user?.name || "Student"}!</h1>
+            <div style={{ display: 'flex', gap: '32px', marginTop: '12px', fontSize: '14px' }}>
+              <div><strong>Registration No:</strong> {regNo}</div>
+              <div><strong>Branch:</strong> {student?.branch || "N/A"}</div>
+              <div><strong>Semester:</strong> {student?.semester || "N/A"}</div>
+              <div><strong>Email:</strong> {student?.email || user?.email}</div>
+            </div>
+          </div>
+
+          {/* Quick Stats */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '24px' }}>
+            <div style={{
+              background: '#fff',
+              padding: '20px',
+              borderRadius: '12px',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+              border: '2px solid #4caf50'
+            }}>
+              <div style={{ fontSize: '14px', color: '#666', marginBottom: '8px' }}>SGPA</div>
+              <div style={{ fontSize: '32px', fontWeight: '700', color: '#4caf50' }}>{calculateSGPA()}</div>
+            </div>
+            <div style={{
+              background: '#fff',
+              padding: '20px',
+              borderRadius: '12px',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+              border: '2px solid #2196f3'
+            }}>
+              <div style={{ fontSize: '14px', color: '#666', marginBottom: '8px' }}>Avg Attendance</div>
+              <div style={{ fontSize: '32px', fontWeight: '700', color: '#2196f3' }}>{calculateAvgAttendance()}%</div>
+            </div>
+            <div style={{
+              background: '#fff',
+              padding: '20px',
+              borderRadius: '12px',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+              border: '2px solid #ff9800'
+            }}>
+              <div style={{ fontSize: '14px', color: '#666', marginBottom: '8px' }}>Total Subjects</div>
+              <div style={{ fontSize: '32px', fontWeight: '700', color: '#ff9800' }}>{subjects.length}</div>
+            </div>
+            <div style={{
+              background: '#fff',
+              padding: '20px',
+              borderRadius: '12px',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+              border: '2px solid #9c27b0'
+            }}>
+              <div style={{ fontSize: '14px', color: '#666', marginBottom: '8px' }}>Credits</div>
+              <div style={{ fontSize: '32px', fontWeight: '700', color: '#9c27b0' }}>
+                {subjects.reduce((sum, sub) => sum + (sub.credits || 0), 0)}
+              </div>
+            </div>
+          </div>
+
+          {/* Mid Marks Section */}
+          <section className="sc-card" style={{ marginBottom: '24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <h2 style={{ margin: 0 }}>Mid Examination Marks</h2>
+              <div style={{ display: 'flex', gap: '12px' }}>
+                <button
+                  onClick={() => setSelectedMid("mid1")}
+                  style={{
+                    padding: '10px 24px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    background: selectedMid === "mid1" ? '#003c8f' : '#e0e0e0',
+                    color: selectedMid === "mid1" ? 'white' : '#666',
+                    fontWeight: '600',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  Mid 1
+                </button>
+                <button
+                  onClick={() => setSelectedMid("mid2")}
+                  style={{
+                    padding: '10px 24px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    background: selectedMid === "mid2" ? '#003c8f' : '#e0e0e0',
+                    color: selectedMid === "mid2" ? 'white' : '#666',
+                    fontWeight: '600',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  Mid 2
+                </button>
+              </div>
+            </div>
+
+            {Object.keys(marks).length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
+                <p style={{ fontSize: '18px' }}>No marks posted yet. Check back later!</p>
+              </div>
+            ) : (
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '12px' }}>
+                  <thead>
+                    <tr style={{ background: '#003c8f', color: 'white' }}>
+                      <th style={{ padding: '12px', textAlign: 'left', borderRadius: '8px 0 0 0' }}>Subject Code</th>
+                      <th style={{ padding: '12px', textAlign: 'left' }}>Subject Name</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>T1<br/>(14)</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>T2<br/>(3)</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>T3<br/>(3)</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>T4<br/>(20)</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>T5-1<br/>(20)</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>T5-2<br/>(20)</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>T5-3<br/>(20)</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>T5-4<br/>(20)</th>
+                      <th style={{ padding: '12px', textAlign: 'center', borderRadius: '0 8px 0 0' }}><strong>Total</strong><br/>(120)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {subjects.map((sub, idx) => {
+                      const subMarks = marks[sub.code];
+                      const midData = subMarks?.[selectedMid];
+                      const total = calculateMidTotal(midData);
+                      
+                      return (
+                        <tr key={sub.code} style={{ borderBottom: '1px solid #eee', background: idx % 2 === 0 ? '#f9f9f9' : 'white' }}>
+                          <td style={{ padding: '12px', fontWeight: '600', color: '#003c8f' }}>{sub.code}</td>
+                          <td style={{ padding: '12px' }}>{sub.name}</td>
+                          <td style={{ padding: '12px', textAlign: 'center', fontWeight: '600' }}>{midData?.t1 || '-'}</td>
+                          <td style={{ padding: '12px', textAlign: 'center', fontWeight: '600' }}>{midData?.t2 || '-'}</td>
+                          <td style={{ padding: '12px', textAlign: 'center', fontWeight: '600' }}>{midData?.t3 || '-'}</td>
+                          <td style={{ padding: '12px', textAlign: 'center', fontWeight: '600' }}>{midData?.t4 || '-'}</td>
+                          <td style={{ padding: '12px', textAlign: 'center', fontWeight: '600' }}>{midData?.t5?.[0] || '-'}</td>
+                          <td style={{ padding: '12px', textAlign: 'center', fontWeight: '600' }}>{midData?.t5?.[1] || '-'}</td>
+                          <td style={{ padding: '12px', textAlign: 'center', fontWeight: '600' }}>{midData?.t5?.[2] || '-'}</td>
+                          <td style={{ padding: '12px', textAlign: 'center', fontWeight: '600' }}>{midData?.t5?.[3] || '-'}</td>
+                          <td style={{ padding: '12px', textAlign: 'center', fontWeight: '700', fontSize: '16px', color: total >= 90 ? '#4caf50' : '#003c8f' }}>
+                            {midData ? total : '-'}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          {/* Subject-wise Attendance Table */}
+          <section className="sc-card" style={{ marginTop: '32px', marginBottom: '24px' }}>
+            <h2 style={{ marginBottom: '20px', color: '#003c8f' }}>Subject-wise Attendance</h2>
+            {Object.keys(attendance).length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
+                <p style={{ fontSize: '18px' }}>No attendance records available.</p>
+              </div>
+            ) : (
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr style={{ background: '#673ab7', color: 'white' }}>
+                      <th style={{ padding: '12px', textAlign: 'left', borderRadius: '8px 0 0 0' }}>Subject Code</th>
+                      <th style={{ padding: '12px', textAlign: 'left' }}>Subject Name</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>Credits</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>Classes Attended</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>Total Classes</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>Attendance %</th>
+                      <th style={{ padding: '12px', textAlign: 'center', borderRadius: '0 8px 0 0' }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {subjects.map((sub, idx) => {
+                      const percent = attendance[sub.code];
+                      const totalClasses = 50; // Example: 50 total classes
+                      const attended = Math.round((percent / 100) * totalClasses);
+                      const status = percent >= 75 ? 'Good ✓' : percent >= 65 ? 'Warning' : 'Low';
+                      const statusColor = percent >= 75 ? '#4caf50' : percent >= 65 ? '#ff9800' : '#f44336';
+                      
+                      return (
+                        <tr key={sub.code} style={{ borderBottom: '1px solid #eee', background: idx % 2 === 0 ? '#f9f9f9' : 'white' }}>
+                          <td style={{ padding: '12px', fontWeight: '600', color: '#673ab7' }}>{sub.code}</td>
+                          <td style={{ padding: '12px' }}>{sub.name}</td>
+                          <td style={{ padding: '12px', textAlign: 'center' }}>{sub.credits}</td>
+                          <td style={{ padding: '12px', textAlign: 'center', fontWeight: '600' }}>
+                            {percent !== undefined ? attended : '-'}
+                          </td>
+                          <td style={{ padding: '12px', textAlign: 'center', fontWeight: '600' }}>
+                            {percent !== undefined ? totalClasses : '-'}
+                          </td>
+                          <td style={{ padding: '12px', textAlign: 'center' }}>
+                            <span style={{
+                              padding: '6px 16px',
+                              borderRadius: '20px',
+                              background: statusColor,
+                              color: 'white',
+                              fontWeight: '700',
+                              fontSize: '15px'
+                            }}>
+                              {percent !== undefined ? `${percent}%` : 'N/A'}
+                            </span>
+                          </td>
+                          <td style={{ padding: '12px', textAlign: 'center' }}>
+                            <span style={{
+                              padding: '4px 12px',
+                              borderRadius: '6px',
+                              background: statusColor,
+                              color: 'white',
+                              fontWeight: '600',
+                              fontSize: '13px'
+                            }}>
+                              {status}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                
+                {/* Attendance Summary */}
+                <div style={{ 
+                  marginTop: '16px', 
+                  padding: '16px', 
+                  background: '#f5f5f5', 
+                  borderRadius: '8px',
+                  display: 'flex',
+                  gap: '24px',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  flexWrap: 'wrap'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#4caf50' }}></div>
+                    <span style={{ fontSize: '14px', color: '#666' }}>Good (≥75%)</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#ff9800' }}></div>
+                    <span style={{ fontSize: '14px', color: '#666' }}>Warning (65-74%)</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#f44336' }}></div>
+                    <span style={{ fontSize: '14px', color: '#666' }}>Low (&lt;65%)</span>
+                  </div>
+                  <div style={{ 
+                    marginLeft: '24px',
+                    padding: '8px 16px',
+                    background: 'white',
+                    borderRadius: '8px',
+                    border: '2px solid #673ab7'
+                  }}>
+                    <span style={{ fontSize: '13px', color: '#666' }}>Overall Average: </span>
+                    <span style={{ fontSize: '16px', fontWeight: '700', color: '#673ab7' }}>
+                      {Math.round(Object.values(attendance).reduce((sum, val) => sum + val, 0) / Object.values(attendance).length)}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* Semester Results Section */}
+          <section className="sc-card" style={{ marginTop: '48px', marginBottom: '24px' }}>
+            <h2 style={{ marginBottom: '20px' }}>Semester Results</h2>
+            {Object.keys(marks).length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
+                <p style={{ fontSize: '18px' }}>Semester results not available yet.</p>
+              </div>
+            ) : (
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr style={{ background: '#003c8f', color: 'white' }}>
+                      <th style={{ padding: '12px', textAlign: 'left', borderRadius: '8px 0 0 0' }}>Subject</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>Credits</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>Mid 1<br/>(120)</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>Mid 2<br/>(120)</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>Best Mid<br/>(120)</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>External<br/>(100)</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>Assignment<br/>(10)</th>
+                      <th style={{ padding: '12px', textAlign: 'center' }}>Semester<br/>Total (230)</th>
+                      <th style={{ padding: '12px', textAlign: 'center', borderRadius: '0 8px 0 0' }}>Grade</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {subjects.map((sub, idx) => {
+                      const subMarks = marks[sub.code];
+                      const mid1Total = calculateMidTotal(subMarks?.mid1);
+                      const mid2Total = calculateMidTotal(subMarks?.mid2);
+                      const bestMid = Math.max(mid1Total, mid2Total);
+                      const external = subMarks?.external || 0;
+                      const assignment = 10; // Assume full marks for demo
+                      const semTotal = bestMid + external + assignment;
+                      const percentage = (semTotal / 230) * 100;
+                      
+                      let grade = "F";
+                      if (percentage >= 90) grade = "O";
+                      else if (percentage >= 80) grade = "A+";
+                      else if (percentage >= 70) grade = "A";
+                      else if (percentage >= 60) grade = "B+";
+                      else if (percentage >= 50) grade = "B";
+                      else if (percentage >= 40) grade = "C";
+                      
+                      return (
+                        <tr key={sub.code} style={{ borderBottom: '1px solid #eee', background: idx % 2 === 0 ? '#f9f9f9' : 'white' }}>
+                          <td style={{ padding: '12px' }}>
+                            <div style={{ fontWeight: '600', color: '#003c8f' }}>{sub.code}</div>
+                            <div style={{ fontSize: '12px', color: '#666' }}>{sub.name}</div>
+                          </td>
+                          <td style={{ padding: '12px', textAlign: 'center' }}>{sub.credits}</td>
+                          <td style={{ padding: '12px', textAlign: 'center', fontWeight: '600' }}>{subMarks ? mid1Total : '-'}</td>
+                          <td style={{ padding: '12px', textAlign: 'center', fontWeight: '600' }}>{subMarks ? mid2Total : '-'}</td>
+                          <td style={{ padding: '12px', textAlign: 'center', fontWeight: '700', color: '#2196f3' }}>{subMarks ? bestMid : '-'}</td>
+                          <td style={{ padding: '12px', textAlign: 'center', fontWeight: '600' }}>{subMarks ? external : '-'}</td>
+                          <td style={{ padding: '12px', textAlign: 'center', fontWeight: '600' }}>{subMarks ? assignment : '-'}</td>
+                          <td style={{ padding: '12px', textAlign: 'center', fontWeight: '700', fontSize: '16px', color: '#003c8f' }}>
+                            {subMarks ? semTotal : '-'}</td>
+                          <td style={{ padding: '12px', textAlign: 'center' }}>
+                            {subMarks && (
+                              <span style={{
+                                padding: '4px 12px',
+                                borderRadius: '6px',
+                                fontWeight: '700',
+                                fontSize: '14px',
+                                background: grade === 'O' || grade === 'A+' ? '#4caf50' : grade === 'A' || grade === 'B+' ? '#2196f3' : '#ff9800',
+                                color: 'white'
+                              }}>
+                                {grade}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+        </main>
+      </div>
+    </div>
+  );
+}

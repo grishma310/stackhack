@@ -1,0 +1,25 @@
+/* ================= SIDEBAR ================= */
+.sidebar {
+  width: 230px;
+  background: #003c8f;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  padding-top: 20px;
+  min-height: 100vh;
+  font-family: "Inter", sans-serif;
+  transition: all 0.3s ease;
+}
+
+.sidebar a {
+  padding: 12px 20px;
+  text-decoration: none;
+  color: white;
+  font-weight: 500;
+  transition: 0.25s ease;
+}
+
+.sidebar a:hover {
+  background: #1e63d1;
+  transform: translateX(4px);
+}

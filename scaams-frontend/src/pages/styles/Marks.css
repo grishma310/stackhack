@@ -1,0 +1,21 @@
+.sc-marks {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.sc-marks th,
+.sc-marks td {
+  padding: 10px;
+  border-bottom: 1px solid #eef3fb;
+  text-align: center;
+}
+
+.sc-marks input {
+  width: 80px;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid #e6eefb;
+}

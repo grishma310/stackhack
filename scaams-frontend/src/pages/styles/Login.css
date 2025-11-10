@@ -1,0 +1,133 @@
+.sc-login-page {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #e9f0ff, #f6faff);
+  font-family: "Inter", sans-serif;
+}
+
+.sc-login-card {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 12px 24px rgba(16, 45, 90, 0.08);
+  padding: 28px 32px;
+  width: 380px;
+  text-align: center;
+  border: 1px solid #eef3fb;
+}
+
+.sc-error-message {
+  color: #dc3545;
+  font-size: 14px;
+  margin-top: 8px;
+  text-align: left;
+  background: #fff5f5;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border: 1px solid #ffebeb;
+}
+
+.sc-login-logo {
+  width: 70px;
+  margin-bottom: 10px;
+}
+
+h2 {
+  color: #003c8f;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.sc-subtitle {
+  color: #5b6b8a;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+form {
+  text-align: left;
+}
+
+label {
+  display: block;
+  margin-top: 10px;
+  color: #15315a;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border-radius: 8px;
+  border: 1px solid #dbe4f3;
+  background-color: #fdfdfd;
+  transition: 0.3s;
+}
+
+input:focus,
+select:focus {
+  border-color: #1e63d1;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(30, 99, 209, 0.1);
+}
+
+.sc-btn-login {
+  margin-top: 16px;
+  width: 100%;
+  padding: 10px;
+  background: linear-gradient(90deg, #003c8f, #007bff);
+  color: white;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.sc-btn-login:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: linear-gradient(90deg, #004aad, #006be0);
+}
+
+.sc-btn-login:disabled {
+  background: linear-gradient(90deg, #7a9cc1, #a3bcd9);
+  cursor: not-allowed;
+  transform: none;
+  opacity: 0.7;
+}
+
+.sc-error, .sc-error-message {
+  margin-top: 10px;
+  background: #ffe6e6;
+  color: #b32626;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  text-align: left;
+  border: 1px solid #ffcccc;
+  margin-bottom: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.sc-demo-hint {
+  margin-top: 20px;
+  background: #f8fbff;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #e2ebfa;
+  font-size: 13px;
+  color: #333;
+  text-align: left;
+}
+
+.sc-demo-hint code {
+  background: #e9f1ff;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-family: monospace;
+}

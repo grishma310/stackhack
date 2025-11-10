@@ -1,0 +1,31 @@
+.sc-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffffff, #f8fbff);
+  box-shadow: 0 6px 20px rgba(16, 45, 90, 0.04);
+  border: 1px solid #e9f0fb;
+  transition: transform 0.2s ease;
+}
+
+.sc-card:hover {
+  transform: translateY(-4px);
+}
+
+.sc-card-title {
+  font-size: 13px;
+  color: #2b4a76;
+}
+
+.sc-card-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0b2a5a;
+}
+
+.sc-card-sub {
+  font-size: 12px;
+  color: #6e7f9c;
+}
